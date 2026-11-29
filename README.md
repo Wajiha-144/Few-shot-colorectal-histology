@@ -1,145 +1,300 @@
 # Few-Shot Colorectal Histopathology Classification
 
-**Track A: Research & Development** | Group ID: F26-04
+**Track A: Research & Development** | **Group ID: F26-04**
 
-This project investigates few-shot colorectal histopathology image classification using meta-learning. It focuses on comparative analysis, technical novelty, ablation studies and reproducibility.
+## Project Overview
+
+This project investigates few-shot colorectal histopathology image classification using an ImageNet-pretrained ResNet-18 backbone. It compares established few-shot classification approaches with a proposed method, **Dynamic Prototype Adaptation (DPA)**.
+
+The project focuses on evaluating classification performance when only 1, 5, or 10 labelled examples per class are available. It also investigates the contribution of DPA's components through ablation experiments and performs error and performance analysis.
 
 ## Research Question
 
-Can Dynamic Prototype Adaptation (DPA), using an ImageNet-pretrained ResNet-18 backbone, improve few-shot colorectal histopathology image classification compared with established meta-learning methods and a fine-tuning baseline in 1-shot, 5-shot, and 10-shot settings?
+Can Dynamic Prototype Adaptation (DPA), using an ImageNet-pretrained ResNet-18 backbone, improve few-shot colorectal histopathology image classification compared with established few-shot methods and a fine-tuning baseline?
 
-**Secondary question:Under the same backbone initialization and evaluation episodes, how do meta-learning approaches compare with fine-tuning, and does the proposed DPA method reduce any observed performance gap?
+A secondary objective is to examine how prototype-based methods, metric-learning approaches, and fine-tuning compare under the same evaluation episodes.
 
 ## Objectives
 
 - Build a reproducible few-shot histopathology classification pipeline.
-- Implement established baselines with a shared backbone and shared episodes.
-- Compare Prototypical Networks, Matching Networks, Relation Networks, MAML/ANIL and a fine-tuning baseline.
+- Prepare and analyse the colorectal histology dataset.
+- Implement and evaluate multiple few-shot classification baselines.
 - Develop Dynamic Prototype Adaptation (DPA).
-- Run ablation studies to measure the contribution of each component.
-- Evaluate under 1-, 5- and 10-shot settings.
+- Investigate the contribution of DPA components through ablation studies.
+- Evaluate performance under 1-shot, 5-shot, and 10-shot settings.
+- Analyse classification errors, class-wise performance, and experimental limitations.
 
 ## Dataset
 
-The project uses: Colorectal Histology MNIST on Kaggle, which mirrors Kather et al. (2016).
+The project uses the **Colorectal Histology MNIST** dataset available on Kaggle, which mirrors the colorectal histology image tiles introduced by Kather et al. (2016).
 
-- Source: https://www.kaggle.com/datasets/kmader/colorectal-histology-mnist
-- Original paper: Kather, J. N. et al. (2016). *Multi-class texture analysis in colorectal cancer histology.* Scientific Reports, 6, 27988.
-- Files used: the **150×150 RGB tiles** (5,000 images, 8 tissue classes, 625 per class). The 28×28 and 64×64 CSV versions are not used.
-- Model input: resized to 224×224 and ImageNet-normalised on the fly.
+- **Dataset:** [Colorectal Histology MNIST – Kaggle](https://www.kaggle.com/datasets/kmader/colorectal-histology-mnist)
+- **Reference paper:** Kather, J. N. et al. (2016). *Multi-class texture analysis in colorectal cancer histology.* Scientific Reports, 6, 27988.
+- **Images used:** 5,000 RGB histology tiles.
+- **Image dimensions:** 150 × 150 pixels.
+- **Classes:** 8 tissue categories, with 625 images per class.
+- **Model input:** Images are resized to 224 × 224 and normalised using ImageNet statistics.
 
-The dataset has tissue-type labels, not genetic mutation labels. The project therefore addresses few-shot tissue classification, not mutation prediction.
+The eight tissue categories are tumour epithelium, simple stroma, complex stroma, lymphocytes, debris, normal mucosa, adipose tissue, and background.
 
-Raw image files are not stored in this repository (`data/raw/` is gitignored). The Phase 2 notebook locates or downloads them.
+The project uses tissue-type labels, not genetic mutation labels. Therefore, it addresses few-shot tissue classification rather than mutation prediction.
+
+Raw dataset images are not included in the repository because of their size. Users must obtain the dataset from Kaggle and configure the data path before running the notebooks. The 28 × 28 and 64 × 64 CSV versions are not used in the implemented pipeline.
 
 ## Experimental Design
-Class Splits
-The dataset contains eight tissue classes. Each experiment uses four classes for training and four different classes for few-shot testing.
 
-Split A: Primary experiment.
-Splits B and C: Additional experiments to assess whether the results generalize across different choices of base and novel classes.
+### Class Splits
 
-The predefined Phase 2 class splits will be used without changing them based on observed results. A stratified 20% of base-class images will be reserved for validation. Novel-class images will not be used to train the base classifier or select model settings.
+The dataset contains eight tissue classes. The primary experimental protocol, Split A, divides them into:
 
-Few-Shot Evaluation Protocol
-Each test episode contains four tissue classes and 15 query images per class. The classifier receives 1, 5, or 10 labelled support images per class and predicts the labels of the query images.
-The planned evaluation uses 600 test episodes per shot setting per split. The episode files generated during Phase 2 will be reused so that methods are evaluated on matching tasks. Where the protocol specifies nested support sets, the 1-shot support set will be contained within the 5-shot set, which will be contained within the 10-shot set. Query images will remain the same across these shot settings within each episode.
-At least three independent training seeds will be used per method. Episode sampling seeds and model-training seeds will be recorded separately.
+- **Base classes:** Four classes used for backbone training and validation.
+- **Novel classes:** Four separate classes used for few-shot evaluation.
 
-## Baselines
+The base and novel classes do not overlap. A stratified 20% of base-class images is reserved for validation. Novel-class images are excluded from base-class training and validation.
 
-All methods will use a shared ResNet-18 backbone initialized with ImageNet-pretrained weights wherever compatible with each method's training procedure. Methods will be evaluated using the same fixed class splits and saved episodes to ensure fair comparison.
-1. **Prototypical Networks (ProtoNet):** Classifies query images by comparing their features with the average feature representation of each class.
-2. **Matching Networks:** Uses similarities between query images and individual labelled support examples to make predictions.
-3. **Relation Networks:** Learns a relation score to determine how well a query image matches each class representation.
-4. **MAML / ANIL:** Uses meta-learning to prepare the model to adapt to new classes from a small number of examples. The selected variant will be documented.
-5. **Fine-tuning baseline:** Further trains the pretrained model using the available labelled support examples. The implementation (Baseline++ or linear probe) will be selected and documented.
-6. **Dynamic Prototype Adaptation (DPA):** The proposed method, combining weighted prototypes, query-conditioned adaptation, and the typicality and consistency loss terms.
+The predefined class splits and saved episode files are used to maintain consistency between methods.
 
-The main comparison will evaluate all implemented methods in 4-way 1-shot, 5-shot, and 10-shot settings. Results will include accuracy, precision, recall, macro-F1, and 95% confidence intervals. The same saved evaluation episodes will be used for paired comparisons wherever applicable.
+### Few-Shot Evaluation Protocol
 
-## Backbone
+The primary evaluation uses:
 
-The primary backbone is ImageNet-pretrained ResNet-18. The same architecture and agreed initial weights will be used across the comparison methods where their training procedures permit.
+- **Task:** 4-way classification.
+- **Shot settings:** 1-shot, 5-shot, and 10-shot.
+- **Queries:** 15 query images per class in each episode.
+- **Test episodes:** 600 episodes per shot setting.
+- **Primary split:** Split A.
+
+Each episode provides a small labelled support set and evaluates predictions on its query images. The saved evaluation episodes allow methods to be compared on matching tasks.
+
+Where specified by the episode-generation protocol, support sets are nested across shot settings, while query images remain consistent.
+
+## Implemented Methods
+
+The final experimental comparison includes the following methods:
+
+1. **Mean Prototype:** Computes the average feature representation of the labelled support examples for each class and classifies queries based on feature distance.
+2. **Matching-style Classifier:** Uses similarities between query features and individual labelled support examples to produce predictions.
+3. **Linear Probe (Ridge):** Uses Ridge regression on support features to obtain a few-shot classifier.
+4. **Relation Network:** Uses a learned relation-scoring approach to measure the similarity between query features and class representations.
+5. **Few-Shot Fine-Tuning:** Adapts the pretrained model using the labelled support examples available in each episode.
+6. **Dynamic Prototype Adaptation (DPA):** The proposed method, combining weighted support prototypes and query-conditioned adaptation.
+
+All methods use the ResNet-18 feature representation in the implemented comparison, with the same saved evaluation episodes used where applicable.
+
+**Note:** MAML/ANIL and other methods mentioned in the initial proposal are not included in the final reported comparison.
+
+## Backbone Architecture
+
+The primary feature extractor is an ImageNet-pretrained **ResNet-18** model.
+
+- Input resolution: 224 × 224 pixels.
+- Feature dimension: 512.
+- Preprocessing: Image resizing and ImageNet normalisation.
+- Training: The backbone is fine-tuned on the base classes before novel-class few-shot evaluation.
+
+The extracted feature representations are used by the implemented few-shot classification methods.
 
 ## Proposed Method: Dynamic Prototype Adaptation (DPA)
 
-Standard prototypes average all support embeddings equally, so one atypical support image can distort the prototype. DPA has two parts:
+Standard prototype-based methods represent each class using the average of its support-image embeddings. However, atypical or noisy support examples can affect the resulting prototype.
 
-- **Weighted prototype:** learned importance weights for support examples (useful when K > 1).
-- **Query-conditioned adaptation:** a lightweight adapter that shifts the prototype using the query, so the method also works in 1-shot, where weighting alone has no effect.
+DPA investigates two components:
 
-It is trained with a custom loss: episodic cross-entropy, plus a typicality term that penalises giving weight to support samples far from their class, plus a consistency term that keeps the prototype stable when support images are replaced with synthetic atypical samples (strong stain shift, blur or pasted patches).
+### 1. Weighted Support Prototype
 
-The weighted-prototype idea exists in prior work, so the contribution claimed here is the combination of query-conditioned adaptation with the loss that trains it. Related work will be reviewed fully in the technical paper.
+A learned weighting mechanism assigns different importance to support examples when constructing a class prototype. This allows more representative support examples to contribute more strongly to the class representation.
+
+### 2. Query-Conditioned Adaptation
+
+A lightweight adapter adjusts the class prototype using information from the query embedding. This allows the class representation to be adapted to the query being classified.
+
+### Training Objectives
+
+DPA uses an episodic classification objective together with two additional loss components:
+
+- **Typicality loss:** Encourages the weighting mechanism to favour support examples that are representative of their class.
+- **Consistency loss:** Encourages stable prototype representations when synthetic atypical variations are introduced into support examples.
+
+The DPA implementation and its component variations are evaluated through ablation experiments.
 
 ## Ablation Study
-The ablation study will investigate which components of Dynamic Prototype Adaptation (DPA) contribute to its performance, using the same ResNet-18 backbone and evaluation protocol.
-Standard vs. weighted prototypes: Compare ordinary class prototypes with prototypes that assign different importance to support examples.
-Contribution of the custom loss: Compare DPA trained with and without the typicality term and consistency term, including each term separately.
-Query-conditioned vs. support-only adaptation: Test whether allowing the query image to influence the class representation improves classification.
-Shot-setting analysis: Compare the contribution of each component under 1-shot, 5-shot, and 10-shot settings.
 
-## Evaluation
+The DPA ablation study investigates the contribution of its main components by comparing:
 
-The following metrics will be reported:
+- Full DPA.
+- DPA without weighted prototypes.
+- DPA without the query-conditioned adapter.
+- DPA without either component.
 
-Accuracy: The proportion of query images classified correctly.
-Precision: How often predictions for a class are correct.
-Recall: How many actual examples of a class are correctly identified.
-Macro-F1: The average F1 score across classes, giving each class equal importance.
-95% confidence intervals: To describe uncertainty around the estimated performance.
+The experiments compare these configurations under 1-shot, 5-shot, and 10-shot settings.
+
+The results show that the component-removal variants achieve very similar performance to the full DPA configuration. Therefore, the experiments do not establish a substantial independent contribution from either component under the evaluated protocol.
+
+## Experimental Results
+
+The following table presents the latest fresh comparison results from the primary Split A evaluation. Values represent mean classification accuracy (%).
+
+| Method | 1-Shot | 5-Shot | 10-Shot |
+|---|---:|---:|---:|
+| Mean Prototype | 47.82 | 65.53 | 70.37 |
+| Matching-style | 51.10 | 68.64 | 73.96 |
+| Linear Probe (Ridge) | **52.23** | **71.77** | **78.13** |
+| Relation Network | 34.67 | 38.88 | 40.11 |
+| Few-Shot Fine-Tuning | 44.63 | 63.95 | 69.81 |
+| Full DPA | 51.03 | 70.18 | 74.39 |
+
+### DPA Ablation Results
+
+| Configuration | 1-Shot | 5-Shot | 10-Shot |
+|---|---:|---:|---:|
+| Full DPA | 51.03 | 70.18 | 74.39 |
+| Without Weighted Prototype | 51.03 | 70.19 | 74.39 |
+| Without Query Adapter | 51.10 | 70.30 | 74.48 |
+| Neither Component | 51.10 | 70.29 | 74.47 |
+
+### Key Findings
+
+- Linear Probe (Ridge) achieves the highest accuracy among the compared methods across all three shot settings.
+- Matching-style classification and DPA achieve competitive results.
+- DPA performs better than the mean prototype and fine-tuning baselines in the reported comparison.
+- The Relation Network implementation achieves the lowest accuracy among the compared methods.
+- Increasing the number of labelled support examples generally improves classification accuracy.
+- DPA ablation results are very close to one another, suggesting that the tested components do not produce a substantial measurable improvement in this experimental setting.
+
+These findings indicate that a relatively simple linear classifier can be highly competitive for few-shot histopathology classification using the learned ResNet-18 feature representations.
+
+## Error and Performance Analysis
+
+The project includes additional analyses to investigate model behaviour beyond overall accuracy.
+
+These include:
+
+- Confusion matrices to identify frequently confused tissue categories.
+- Class-wise precision, recall, and F1-score analysis.
+- Classification error analysis.
+- Comparison of correct and incorrect predictions.
+- Analysis of image brightness, contrast, and colour characteristics.
+- Visual inspection of selected misclassified examples.
+- DPA component and loss ablation analysis.
+
+These analyses help identify class-specific weaknesses and investigate whether image characteristics are associated with classification errors.
 
 ## Reproducibility
 
-Experiments will document:
+The project records the following experimental details:
 
-- Dataset source and version
-- Python and PyTorch versions
-- Random seeds (global seed 42; episode seeds as above)
-- Image preprocessing
-- Class splits and saved episode files
-- Model architecture and hyperparameters
-- Number of episodes
-- Few-shot configuration
-- Evaluation procedure
+- Dataset source and class distribution.
+- Preprocessing and image normalisation.
+- Base and novel class assignments.
+- Saved training, validation, and test episode files.
+- ResNet-18 backbone architecture.
+- Few-shot configurations.
+- Evaluation episode counts.
+- Random seed settings.
+- Model and experiment outputs.
 
-All external code, datasets and pretrained weights are cited.
+The primary reported comparison uses 600 test episodes per shot setting and a global seed of 42.
 
-## Project Status
+**Reproducibility limitations:**
 
-| Phase | Status |
-|---|---|
-| Phase 1: Problem definition | Done |
-| Phase 2: Data acquisition and preparation | Notebook and report complete (`notebooks/01_phase2_data_preparation.ipynb`) |
-| Phase 3: Baselines, DPA and experiments | Planned |
+- The primary final comparison is based on Split A.
+- The reported results use a single primary experimental seed; multiple independent training seeds have not been completed for the entire final comparison.
+- Some DPA novel-class results were preserved from earlier evaluations rather than independently rerun during the fresh baseline validation.
+- The DPA validation experiment used 100 base-class episodes per shot setting, whereas novel-class evaluation used 600 test episodes per setting.
+- Reproducing model evaluations may require the relevant trained checkpoints. The repository includes the DPA checkpoint where available; any missing backbone checkpoint must be regenerated using the training notebook.
 
-## How to Reproduce Phase 2
+These limitations should be considered when interpreting the results.
+
+## Repository Structure
+
+The repository is organised by project phase:
+
+```text
+F26-04-Few-Shot-Colorectal-Histology-Classification/
+│
+├── README.md
+├── requirements.txt
+├── .gitignore
+│
+├── notebooks/
+│   ├── F26-04_phase 2.ipynb
+│   └── F26-04_phase 3, 4 & 5.ipynb
+│
+├── data/
+│   ├── metadata/
+│   └── splits/
+│
+├── models/
+│   └── checkpoints/
+│       ├── resnet18_base_baseline.pth
+│       └── dpa_model.pth
+│
+├── results/
+│   ├── phase2/
+│   ├── phase3/
+│   ├── phase4/
+│   └── phase5/
+│
+└── docs/
+    ├── final_report/
+    └── phase_reports/
+```
+
+The actual repository contents may include additional supporting CSV files, figures, and experiment outputs within the corresponding folders.
+
+## Installation and Usage
+
+### Requirements
+
+- Python 3.x
+- PyTorch
+- torchvision
+- NumPy
+- pandas
+- scikit-learn
+- Matplotlib
+- Seaborn
+- Jupyter Notebook
+- kagglehub
+
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
+```
+
+### Dataset Setup
+
+Download the 150 × 150 RGB image dataset from:
+
+https://www.kaggle.com/datasets/kmader/colorectal-histology-mnist
+
+Set the environment variable to the directory containing the extracted dataset:
+
+```bash
 export KATHER_DATA=/path/to/colorectal-histology-mnist
-jupyter notebook notebooks/01_phase2_data_preparation.ipynb
 ```
 
-If `KATHER_DATA` is not set, the notebook looks in `data/raw` and then tries `kagglehub` (this needs Kaggle credentials). Running the notebook top to bottom regenerates the index, splits, episodes, figures and summary.
+On Windows PowerShell:
 
-## Project Structure
-
-```text
-data/
-  raw/            Kaggle files 
-  processed/      index_clean.csv
-splits/           class_splits.json, image_roles.csv,
-                  test_episodes_{A,B,C}.json, val_episodes_{A,B,C}.json
-notebooks/        F26-04.ipynb
-results/          Tables, summaries and logs
-figures/          Figures
-requirements.txt  Python dependencies
+```powershell
+$env:KATHER_DATA="C:\path\to\colorectal-histology-mnist"
 ```
+
+The notebooks use the configured dataset path. Refer to the Phase 2 notebook for dataset discovery and preparation details.
+
+### Running the Notebooks
+
+Run the notebooks in phase order:
+
+1. **Phase 2 – Data Preparation:** Dataset inspection, cleaning, preprocessing, class splits, and episode generation.
+2. **Phase 3, 4 & 5 – Model Training, Error and Bias Analysis & Performance Analysis:** Backbone training, few-shot methods, and DPA implementation; model comparison, confusion matrices, and classification error analysis; final performance comparison, confidence intervals, DPA ablations, and reproducibility checks.
+
+Some later-phase evaluations depend on previously generated feature files, episode files, and trained checkpoints. Run the relevant earlier phases before attempting to reproduce those evaluations.
 
 ## References
 
-- Kather, J. N. et al. (2016). Multi-class texture analysis in colorectal cancer histology. *Scientific Reports*, 6, 27988.
-- Shakeri, F. et al. (2022). FHIST: A Benchmark for Few-shot Classification of Histological Images. arXiv:2206.00092.
-- Dataset mirror: https://www.kaggle.com/datasets/kmader/colorectal-histology-mnist
+1. Kather, J. N. et al. (2016). *Multi-class texture analysis in colorectal cancer histology.* Scientific Reports, 6, 27988.
+2. Shakeri, F. et al. (2022). *FHIST: A Benchmark for Few-shot Classification of Histological Images.* arXiv:2206.00092.
+3. [Colorectal Histology MNIST – Kaggle Dataset](https://www.kaggle.com/datasets/kmader/colorectal-histology-mnist)
+
