@@ -1,5 +1,10 @@
-numpy
+Python 3.x
+PyTorch
+torchvision
+NumPy
 pandas
-pillow
-matplotlib
+scikit-learn
+Matplotlib
+Seaborn
+Jupyter Notebook
 kagglehub
