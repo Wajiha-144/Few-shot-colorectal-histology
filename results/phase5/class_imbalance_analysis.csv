@@ -1,0 +1,5 @@
+Split,Number of Classes,Total Images,Min Count,Max Count,Imbalance Ratio
+Full Dataset,8,5000,625,625,1.0
+Base Train,4,2000,500,500,1.0
+Base Validation,4,500,125,125,1.0
+Novel Evaluation Pool,4,2500,625,625,1.0

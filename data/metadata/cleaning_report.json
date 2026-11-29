@@ -1,0 +1,43 @@
+{
+  "n_found": 5000,
+  "missing_values": 0,
+  "corrupt_files": 0,
+  "size_counts": {
+    "150x150": 5000
+  },
+  "mode_counts": {
+    "RGB": 5000
+  },
+  "tiles_resized_to_150": 0,
+  "exact_duplicates_removed": 0,
+  "labels_after_cleaning": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "n_clean": 5000,
+  "per_class_counts": {
+    "1": 625,
+    "2": 625,
+    "3": 625,
+    "4": 625,
+    "5": 625,
+    "6": 625,
+    "7": 625,
+    "8": 625
+  },
+  "pixel_min": 0,
+  "pixel_max": 255,
+  "X_shape": [
+    5000,
+    150,
+    150,
+    3
+  ],
+  "X_dtype": "uint8"
+}

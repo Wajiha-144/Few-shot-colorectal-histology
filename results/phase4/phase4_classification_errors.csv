@@ -1,0 +1,13 @@
+shot,actual_class,most_confused_with,incorrect_predictions
+1,Actual 1,Predicted 4,2505
+1,Actual 3,Predicted 4,1536
+1,Actual 4,Predicted 1,2395
+1,Actual 6,Predicted 1,1308
+5,Actual 1,Predicted 4,2158
+5,Actual 3,Predicted 1,762
+5,Actual 4,Predicted 1,1983
+5,Actual 6,Predicted 3,922
+10,Actual 1,Predicted 4,1852
+10,Actual 3,Predicted 1,707
+10,Actual 4,Predicted 3,1778
+10,Actual 6,Predicted 3,889

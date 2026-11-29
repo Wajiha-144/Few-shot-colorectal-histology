@@ -1,0 +1,28 @@
+method,shot,mean_accuracy,ci_low,ci_high,episodes,source
+Mean Prototype,1,51.59,50.71,52.47,600,Previously recorded baseline results
+Mean Prototype,5,67.16,66.63,67.7,600,Previously recorded baseline results
+Mean Prototype,10,70.4,69.9,70.9,600,Previously recorded baseline results
+Matching-style,1,53.74,52.85,54.63,600,Previously recorded baseline results
+Matching-style,5,69.0,68.43,69.58,600,Previously recorded baseline results
+Matching-style,10,73.34,72.81,73.86,600,Previously recorded baseline results
+Linear Probe (Ridge),1,55.2,54.332033,56.067973,600,Previously recorded baseline results
+Linear Probe (Ridge),5,70.236115,69.758747,70.713484,600,Previously recorded baseline results
+Linear Probe (Ridge),10,74.722226,74.262591,75.181862,600,Previously recorded baseline results
+Relation Network variant,1,40.58,39.82,41.35,600,Previously recorded baseline results
+Relation Network variant,5,45.76,45.31,46.21,600,Previously recorded baseline results
+Relation Network variant,10,46.22,45.78,46.66,600,Previously recorded baseline results
+Few-shot fine-tuning,1,44.863891,43.943625,45.784157,600,Previously recorded baseline results
+Few-shot fine-tuning,5,65.711115,65.120389,66.301841,600,Previously recorded baseline results
+Few-shot fine-tuning,10,72.30556,71.786965,72.824154,600,Previously recorded baseline results
+Full_DPA,1,48.5361136769255,47.65408235731591,49.4181449965351,600,Trained DPA ablation evaluation
+Full_DPA,5,59.36666989823183,58.70208638732836,60.031253409135296,600,Trained DPA ablation evaluation
+Full_DPA,10,61.9277810951074,61.28490971327745,62.57065247693735,600,Trained DPA ablation evaluation
+No_Weighted_Prototype,1,48.5361136769255,47.65408235731591,49.4181449965351,600,Trained DPA ablation evaluation
+No_Weighted_Prototype,5,58.54166975617409,57.8410218094114,59.24231770293677,600,Trained DPA ablation evaluation
+No_Weighted_Prototype,10,60.63611447811127,59.999641051289714,61.27258790493282,600,Trained DPA ablation evaluation
+No_Query_Adapter,1,53.73889170587063,52.84787856217171,54.62990484956955,600,Trained DPA ablation evaluation
+No_Query_Adapter,5,70.94444851080577,70.40191612397511,71.48698089763643,600,Trained DPA ablation evaluation
+No_Query_Adapter,10,74.81389315923055,74.32848903562599,75.2992972828351,600,Trained DPA ablation evaluation
+Neither_Component,1,53.73889170587063,52.84787856217171,54.62990484956955,600,Trained DPA ablation evaluation
+Neither_Component,5,70.83333738148212,70.29309010945587,71.37358465350837,600,Trained DPA ablation evaluation
+Neither_Component,10,74.41389306386311,73.92134562883672,74.90644049888951,600,Trained DPA ablation evaluation
